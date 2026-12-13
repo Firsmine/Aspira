@@ -32,4 +32,7 @@ class Aspiration extends Model
     public function statusHistories(){
         return $this->hasMany(AspirationStatusHistory::class);
     }
+    protected function casts(){
+        return ['submitted_at' => 'datetime'];
+    }
 }

@@ -16,10 +16,10 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
             $table->string('tracking_code')->unique();
             $table->string('title');
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->enum('identity_type', ['anonymous', 'identified'])->default('identified');
             $table->enum('status', ['submitted', 'reviewed', 'progress', 'resolved', 'rejected'])->default('submitted');
-            $table->text('rejection_reason');
+            $table->text('rejection_reason')->nullable();
             $table->timestamp('submitted_at');
             $table->timestamps();
         });
