@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
             $table->string('tracking_code')->unique();
             $table->string('title');
-            $table->text('description')->nullable();
+            $table->text('description');
             $table->enum('identity_type', ['anonymous', 'identified'])->default('identified');
             $table->enum('status', ['submitted', 'reviewed', 'progress', 'resolved', 'rejected'])->default('submitted');
             $table->text('rejection_reason')->nullable();

@@ -14,7 +14,6 @@ use Illuminate\Support\Str;
 class AspirationController extends Controller
 {
     // for normal user, not admin
-
     // create aspiration, can be anonymous or no
     public function store(Request $request){
         $validated = $request->validate([
@@ -33,7 +32,6 @@ class AspirationController extends Controller
                 'message'=>'Selected category is unavailable'
             ], 422);
         }
-
         do {
             $trackingCode = 'ASP-' . now()->format('Ymd')
                 . '-' . Str::upper(Str::random(6));
@@ -88,24 +86,21 @@ class AspirationController extends Controller
     // to track our aspiration with the tracking_code and access_token
     public function track(Request $request){
         $validated = $request->validate([
-            'tracking_code'=>'required|string',
-            'access_token'=>'required|string|exists:aspiration_access_tokens,token_hash'
+            'tracking_code' => 'required|string',
+            'access_token' => 'required|string',
         ]);
         $aspiration = Aspiration::with([
             'category',
             'statusHistories',
             'responses',
-        ])
-            ->where('tracking_code', $validated['tracking_code'])
-            ->first();
-
+            'accessToken',
+        ])->where('tracking_code', $validated['tracking_code'])->first();
         if (!$aspiration) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid tracking credentials.',
             ], 404);
         }
-
         $accessToken = $aspiration->accessToken;
         if (
             !$accessToken ||

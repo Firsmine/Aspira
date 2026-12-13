@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('aspiration_status_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('aspiration_id')->constrained('aspirations')->cascadeOnDelete();
-            $table->foreignId('changed_by')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('changed_by')->constrained('users')->cascadeOnDelete()->default(null);
             $table->string('old_status')->default(null);
             $table->string('new_status');
             $table->text('note');

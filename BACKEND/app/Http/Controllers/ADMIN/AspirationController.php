@@ -59,31 +59,30 @@ class AspirationController extends Controller
             'status' => [
                 'required',
                 Rule::in([
-                    'under_review',
-                    'in_progress',
+                    'reviewed',
+                    'progress',
                     'resolved',
                     'rejected',
-                    'submitted',
                 ]),
             ],
-            'note' => 'nullable|string|max:1000',
+            'note' => 'required|string|max:1000',
             'rejection_reason' => 'required_if:status,rejected|nullable|string|max:1000',
         ]);
         $aspiration = Aspiration::findOrFail($id);
         $allowedTransitions = [
-            'submitted' => ['under_review'],
-            'under_review' => [
-                'in_progress',
+            'submitted' => ['reviewed'],
+            'reviewed' => [
+                'progress',
                 'resolved',
                 'rejected',
             ],
-            'in_progress' => [
+            'progress' => [
                 'resolved',
-                'under_review',
+                'reviewed',
                 'rejected',
             ],
-            'resolved' => ['under_review'],
-            'rejected' => ['under_review'],
+            'resolved' => ['reviewed'],
+            'rejected' => ['reviewed'],
         ];
         $newStatus = $validated['status'];
         $currentStatus = $aspiration->status;
@@ -100,12 +99,7 @@ class AspirationController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use (
-            $aspiration,
-            $validated,
-            $newStatus,
-            $currentStatus
-        ) {
+        DB::transaction(function () use ($aspiration, $validated, $newStatus, $currentStatus) {
             $aspiration->update([
                 'status' => $newStatus,
                 'rejection_reason' => $newStatus === 'rejected'
@@ -116,7 +110,7 @@ class AspirationController extends Controller
                 'changed_by' => auth()->id(),
                 'old_status' => $currentStatus,
                 'new_status' => $newStatus,
-                'note' => $validated['note'] ?? null,
+                'note' => $validated['note'],
             ]);
         });
         return response()->json([
@@ -127,10 +121,7 @@ class AspirationController extends Controller
     }
     public function history($id){
         $aspiration = Aspiration::findOrFail($id);
-        $history = $aspiration->statusHistories()
-            ->with('admin')
-            ->latest()
-            ->get();
+        $history = $aspiration->statusHistories()->with('admin')->latest()->get();
         return response()->json([
             'status' => 'success',
             'message' => 'Aspiration history retrieved successfully.',
