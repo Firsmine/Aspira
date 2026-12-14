@@ -1,191 +1,158 @@
-import { useEffect, useState } from "react";
-
-import api from "../../services/api";
-
-import type { Category } from "../../types/category";
-import type { AspirationPayload, IdentityType } from "../../types/aspiration";
-import { submitAspiration } from "../../services/aspirationServices";
-
 function SubmitAspirationPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-
-  const [form, setForm] = useState<AspirationPayload>({
-    category_id: 0,
-    title: "",
-    description: "",
-    identity_type: "anonymous",
-    sender_name: "",
-    sender_class: "",
-    contact: "",
-  });
-
-  const [loading, setLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await api.get("/categories");
-        setCategories(response.data.data);
-      } catch (error) {
-        console.error(error);
-        setErrorMessage("Gagal mengambil kategori.");
-      }
-    };
-    fetchCategories();
-  }, []);
-
-  const handleChange = (
-    event: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name, value } = event.target;
-    setForm((previous) => ({
-      ...previous,
-      [name]: name === "category_id" ? Number(value) : value,
-    }));
-  };
-
-  const handleIdentityChange = (value: IdentityType) => {
-    setForm((previous) => ({
-      ...previous,
-      identity_type: value,
-    }));
-  };
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setSuccessMessage("");
-    setErrorMessage("");
-    try {
-      const payload: AspirationPayload = {
-        category_id: form.category_id,
-        title: form.title,
-        description: form.description,
-        identity_type: form.identity_type,
-      };
-      if (form.identity_type === "identified") {
-        payload.sender_name = form.sender_name;
-        payload.sender_class = form.sender_class;
-        payload.contact = form.contact;
-      }
-      const response = await submitAspiration(payload);
-      console.log(response);
-      setSuccessMessage("Aspirasi berhasil dikirim!");
-      setForm({
-        category_id: 0,
-        title: "",
-        description: "",
-        identity_type: "anonymous",
-        sender_name: "",
-        sender_class: "",
-        contact: "",
-      });
-    } catch (error) {
-      console.error(error);
-      setErrorMessage("Gagal mengirim aspirasi.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <main>
-      <h1>Kirim Aspirasi</h1>
-
-      <form onSubmit={handleSubmit}>
-        <label>Kategori</label>
-
-        <select
-          name="category_id"
-          value={form.category_id}
-          onChange={handleChange}
-          required
+      <div className="wrap" style={{ maxWidth: "46rem" }}>
+        <form
+          className="panel"
+          id="aspiration-form"
+          action="studentTracking.html"
+          style={{ marginTop: "2rem" }}
         >
-          <option value={0}>Pilih kategori</option>
+          <div className="meta" style={{ justifyContent: "space-between" }}>
+            <h1 style={{ fontSize: "1.75rem" }}>Kirim aspirasi</h1>
+            <span className="sub" id="step-label">
+              Langkah 1 dari 2
+            </span>
+          </div>
+          <p className="muted">
+            Ceritakan dengan jelas supaya OSIS bisa menindaklanjutinya.
+          </p>
+          <div
+            className="progress"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={2}
+            aria-valuenow={1}
+            id="progress"
+          >
+            <span id="progress-bar"></span>
+          </div>
 
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+          <section className="form-step" id="step-1" aria-labelledby="s1">
+            <h2 id="s1">Informasi aspirasi</h2>
+            <div className="field">
+              <label htmlFor="category">Kategori</label>
+              <select className="input" id="category" name="category" required>
+                <option value="">Pilih kategori aspirasi</option>
+                <option>Kritik dan saran</option>
+                <option>Fasilitas sekolah</option>
+                <option>Kegiatan OSIS</option>
+                <option>Akademik</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="title">Judul aspirasi</label>
+              <input
+                className="input"
+                id="title"
+                name="title"
+                placeholder="Tulis judul singkat, misalnya: Perbaikan toilet lantai 2"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="description">Deskripsi</label>
+              <textarea
+                className="input"
+                id="description"
+                name="description"
+                placeholder="Jelaskan aspirasimu selengkapnya: apa masalahnya, di mana, dan apa yang kamu harapkan."
+                required
+              ></textarea>
+              <span className="hint">
+                Hindari menulis data pribadi orang lain.
+              </span>
+            </div>
+            <div className="actions">
+              <button className="btn btn-block" type="button" data-go="2">
+                Lanjut ke identitas pengirim
+              </button>
+            </div>
+          </section>
 
-        <label>Judul Aspirasi</label>
-
-        <input
-          type="text"
-          name="title"
-          value={form.title}
-          onChange={handleChange}
-          required
-        />
-
-        <label>Deskripsi Aspirasi</label>
-
-        <textarea
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          required
-        />
-
-        <label>Identitas Pengirim</label>
-
-        <select
-          value={form.identity_type}
-          onChange={(event) =>
-            handleIdentityChange(event.target.value as IdentityType)
-          }
-        >
-          <option value="anonymous">Anonim</option>
-          <option value="identified">Dengan Identitas</option>
-        </select>
-
-        {form.identity_type === "identified" && (
-          <>
-            <label>Nama</label>
-
-            <input
-              type="text"
-              name="sender_name"
-              value={form.sender_name}
-              onChange={handleChange}
-              required
-            />
-
-            <label>Kelas</label>
-
-            <input
-              type="text"
-              name="sender_className"
-              value={form.sender_class}
-              onChange={handleChange}
-              required
-            />
-
-            <label>Kontak</label>
-
-            <input
-              type="text"
-              name="contact"
-              value={form.contact}
-              onChange={handleChange}
-              required
-            />
-          </>
-        )}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Mengirim..." : "Kirim Aspirasi"}
-        </button>
-      </form>
-
-      {successMessage && <p>{successMessage}</p>}
-      {errorMessage && <p>{errorMessage}</p>}
+          <section
+            className="form-step"
+            id="step-2"
+            aria-labelledby="s2"
+            hidden
+          >
+            <h2 id="s2">Identitas pengirim</h2>
+            <fieldset className="choices">
+              <legend className="sr-only">Pilih salah satu</legend>
+              <label className="choice">
+                <input
+                  type="radio"
+                  name="sender"
+                  id="id-anonymous"
+                  value="anonymous"
+                  checked
+                />
+                <span>
+                  <b>Anonim</b>
+                  <span className="muted">Identitasmu tidak diminta.</span>
+                </span>
+              </label>
+              <label className="choice">
+                <input
+                  type="radio"
+                  name="sender"
+                  id="id-identified"
+                  value="identified"
+                />
+                <span>
+                  <b>Dengan identitas</b>
+                  <span className="muted">
+                    Nama, kelas, dan kontak (opsional).
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+            <div className="id-fields row2">
+              <div className="field">
+                <label htmlFor="name">Nama</label>
+                <input
+                  className="input"
+                  id="name"
+                  name="name"
+                  autoComplete="name"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="className">Kelas</label>
+                <input
+                  className="input"
+                  id="className"
+                  name="className"
+                  placeholder="Contoh: XI RPL"
+                />
+              </div>
+              <div className="field" style={{ gridColumn: "1/-1" }}>
+                <label htmlFor="contact">Kontak (opsional)</label>
+                <input
+                  className="input"
+                  id="contact"
+                  name="contact"
+                  type="email"
+                  placeholder="email@contoh.com"
+                />
+              </div>
+            </div>
+            <div className="summary" aria-live="polite">
+              <span className="sub">Ringkasan aspirasi</span>
+              <b id="sum-title"></b>
+              <span className="muted" id="sum-cat"></span>
+            </div>
+            <div className="actions">
+              <button className="btn btn-ghost" type="button" data-go="1">
+                Kembali
+              </button>
+              <button className="btn" type="submit">
+                <i data-lucide="send"></i>Kirim aspirasi
+              </button>
+            </div>
+          </section>
+        </form>
+      </div>
     </main>
   );
 }
