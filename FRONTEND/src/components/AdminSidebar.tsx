@@ -11,7 +11,7 @@ function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
       <Link to="/admin/dashboard" className="admin-logo">
-        Suara Kita
+        Aspira
       </Link>
 
       <nav className="sidebar-menu">

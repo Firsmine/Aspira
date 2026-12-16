@@ -8,9 +8,11 @@ function StudentFooter() {
           <b>Aspira</b> &ndash; platform aspirasi siswa untuk OSIS.
         </p>
         <p>
-          <Link to="/">Tentang Suara Kita</Link> &nbsp;{" "}
-          <Link to="/#faq">FAQ</Link> &nbsp;{" "}
-          <a href="mailto:osis@sekolah.sch.id">Hubungi OSIS</a>
+          <Link to="/">Tentang Aspira</Link> &nbsp; <Link to="/#faq">FAQ</Link>{" "}
+          &nbsp;{" "}
+          <a href="https://www.instagram.com/osissmkn3bjb/" target="_blank">
+            Hubungi OSIS
+          </a>
         </p>
       </div>
     </footer>

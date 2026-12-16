@@ -30,7 +30,7 @@ function HomePage() {
         </section>
 
         <section className="section" aria-labelledby="how-title">
-          <h2 id="how-title">Bagaimana cara kerja Suara Kita?</h2>
+          <h2 id="how-title">Bagaimana cara kerja Aspira?</h2>
           <ol className="flow">
             <li>
               <span className="n">1</span>
